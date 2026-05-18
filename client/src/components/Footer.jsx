@@ -26,16 +26,16 @@ export default function Footer() {
           {/* Brand */}
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden shrink-0"
+              className="w-9 h-9 rounded-full flex items-center justify-center overflow-hidden shrink-0"
               style={{
                 background: 'color-mix(in srgb, var(--accent) 15%, transparent)',
                 border: '1px solid var(--border-accent)',
               }}
             >
               <img
-                src="/seatseek-logo.png"
+                src="/seetseek-logo.png"
                 alt="SeatSeek"
-                className={`w-full h-full object-contain scale-[1.7] ${theme === 'dark' ? 'brightness-0 invert' : ''}`}
+                className="w-full h-full object-contain scale-[1.6] transition-all"
               />
             </div>
             <div>

@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import SearchPage from './pages/SearchPage';
 import { ThemeProvider } from './context/ThemeContext';
+import AdminRoutes from './admin/routes/AdminRoutes';
 
 
 const pageVariants = {
@@ -62,6 +63,7 @@ export default function App() {
     <ThemeProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/admin/*" element={<AdminRoutes />} />
           <Route path="*" element={<MainLayout />} />
         </Routes>
       </BrowserRouter>

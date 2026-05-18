@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -6,52 +6,99 @@ import {
   Clock, AlertCircle, Navigation, ChevronRight, Zap,
   BarChart2, RadioTower
 } from 'lucide-react';
-import { STATIONS, TRAINS } from '../data/mockData';
-import { searchTrain, getTrainsBetween } from '../services/api';
+import { TRAINS, STATIONS } from '../data/mockData';
+import { searchTrain, getStations, getTrainsBetween } from '../services/api';
 
-const resolveStationCode = (input) => {
-  if (!input?.trim()) return '';
-  const trimmed = input.trim();
+const STATION_CODE_PATTERN = /^[A-Z0-9]{2,5}$/;
+
+const normalizeStations = (stations) =>
+  (Array.isArray(stations) ? stations : [])
+    .map((station) => {
+      const code = String(station?.code || station?.stationCode || '').trim().toUpperCase();
+      const name = String(station?.name || station?.stationName || '').trim();
+
+      if (!code || !name) return null;
+
+      return {
+        code,
+        name,
+        codeLower: code.toLowerCase(),
+        nameLower: name.toLowerCase(),
+      };
+    })
+    .filter(Boolean);
+
+const extractStationCode = (input) => {
+  const trimmed = String(input || '').trim();
+  if (!trimmed) return '';
 
   const parenCode = trimmed.match(/\(([A-Za-z0-9]{2,5})\)\s*$/);
-  if (parenCode) return parenCode[1].toUpperCase();
+  if (parenCode) return parenCode[1].trim().toUpperCase();
 
-  const q = trimmed.toLowerCase();
-  const exactCode = STATIONS.find((s) => s.code.toLowerCase() === q);
-  if (exactCode) return exactCode.code;
-
-  const exactName = STATIONS.find((s) => s.name.toLowerCase() === q);
-  if (exactName) return exactName.code;
-
-  const partial = STATIONS.find(
-    (s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase() === q
-  );
-  if (partial) return partial.code;
-
-  const asCode = trimmed.toUpperCase();
-  if (/^[A-Z0-9]{2,5}$/.test(asCode)) return asCode;
+  if (STATION_CODE_PATTERN.test(trimmed.toUpperCase())) {
+    return trimmed.toUpperCase();
+  }
 
   return '';
 };
 
+const resolveExactStation = (input, stationsByCode, stationsByName) => {
+  const trimmed = String(input || '').trim();
+  if (!trimmed) return null;
+
+  const code = extractStationCode(trimmed);
+  if (code && stationsByCode.has(code)) {
+    return stationsByCode.get(code);
+  }
+
+  const exactName = stationsByName.get(trimmed.toLowerCase());
+  if (exactName) return exactName;
+
+  return null;
+};
+
+const resolveStation = (input, stations, stationsByCode, stationsByName) => {
+  const exactStation = resolveExactStation(input, stationsByCode, stationsByName);
+  if (exactStation) return exactStation;
+
+  const trimmed = String(input || '').trim();
+  if (!trimmed) return null;
+
+  const q = trimmed.toLowerCase();
+  const partial = stations.find(
+    (station) => station.nameLower.includes(q) || station.codeLower === q
+  );
+  if (partial) return partial;
+
+  const fallbackCode = extractStationCode(trimmed);
+  if (fallbackCode) {
+    return { code: fallbackCode, name: trimmed };
+  }
+
+  const asCode = trimmed.toUpperCase();
+  if (STATION_CODE_PATTERN.test(asCode)) {
+    return { code: asCode, name: trimmed };
+  }
+
+  return null;
+};
+
 // --- Station Autocomplete Input ---
-function StationInput({ label, value, onChange, onSelectStation, placeholder, icon: Icon }) {
+function StationInput({ label, value, onChange, onSelectStation, placeholder, icon: Icon, stations }) {
   const [focused, setFocused] = useState(false);
-  const [suggestions, setSuggestions] = useState([]);
   const wrapRef = useRef(null);
 
-  useEffect(() => {
-    if (value.length >= 1) {
-      const filtered = STATIONS.filter(
-        (s) =>
-          s.name.toLowerCase().includes(value.toLowerCase()) ||
-          s.code.toLowerCase().includes(value.toLowerCase())
-      ).slice(0, 6);
-      setSuggestions(filtered);
-    } else {
-      setSuggestions([]);
-    }
-  }, [value]);
+  const suggestions = useMemo(() => {
+    const query = String(value || '').trim().toLowerCase();
+    if (!query) return [];
+
+    return stations
+      .filter(
+        (station) =>
+          station.nameLower.includes(query) || station.codeLower.includes(query)
+      )
+      .slice(0, 6);
+  }, [stations, value]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -86,18 +133,17 @@ function StationInput({ label, value, onChange, onSelectStation, placeholder, ic
             {suggestions.map((s) => (
               <button
                 key={`${s.code}-${s.name}`}
-                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/8 transition-all text-left border-b border-white/5 last:border-0"
+                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[var(--bg-secondary)] transition-all text-left border-b border-[var(--border-primary)] last:border-0"
                 onMouseDown={(e) => {
                   e.preventDefault();
                   onChange(s.name);
                   onSelectStation?.(s);
                   setFocused(false);
-                  setSuggestions([]);
                 }}
               >
                 <MapPin className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-                <span className="text-sm text-white">{s.name}</span>
-                <span className="ml-auto text-xs text-gray-600 font-mono">{s.code}</span>
+                <span className="text-sm text-[var(--text-primary)]">{s.name}</span>
+                <span className="ml-auto text-xs text-[var(--text-muted)] font-mono">{s.code}</span>
               </button>
             ))}
           </motion.div>
@@ -275,7 +321,7 @@ function TrackTrainTab() {
               value={trainNo}
               onChange={(e) => setTrainNo(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="e.g. 17406"
+              placeholder="Enter train number"
               className="flex-1 bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none"
             />
           </div>
@@ -294,7 +340,7 @@ function TrackTrainTab() {
             {loading ? 'Searching...' : 'Track'}
           </motion.button>
         </div>
-        <p className="text-xs text-gray-600 mt-3">Try: 17406, 17202, 12951</p>
+        <p className="text-xs text-gray-600 mt-3"> </p>
       </div>
 
       <AnimatePresence>
@@ -346,6 +392,7 @@ function TrackTrainTab() {
 // --- Main Search Page ---
 export default function SearchPage() {
   const [activeTab, setActiveTab] = useState('find');
+  const [stations, setStations] = useState(Array.isArray(STATIONS) ? STATIONS : []);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [fromCode, setFromCode] = useState('');
@@ -357,6 +404,41 @@ export default function SearchPage() {
   const [findMessage, setFindMessage] = useState(null);
   const [routeLabel, setRouteLabel] = useState({ from: '', to: '' });
 
+  const normalizedStations = useMemo(() => normalizeStations(stations), [stations]);
+  const stationsByCode = useMemo(
+    () => new Map(normalizedStations.map((station) => [station.code, station])),
+    [normalizedStations]
+  );
+  const stationsByName = useMemo(
+    () => new Map(normalizedStations.map((station) => [station.nameLower, station])),
+    [normalizedStations]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadStations = async () => {
+      try {
+        const data = await getStations();
+        if (!cancelled) {
+          setStations(Array.isArray(data) && data.length > 0 ? data : (Array.isArray(STATIONS) ? STATIONS : []));
+        }
+      } catch (error) {
+        console.error('Station cache load failed:', error);
+        // Fallback to mock stations data if API fails
+        if (!cancelled) {
+          setStations(Array.isArray(STATIONS) ? STATIONS : []);
+        }
+      }
+    };
+
+    loadStations();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleSwap = () => {
     setFrom(to);
     setTo(from);
@@ -366,21 +448,46 @@ export default function SearchPage() {
 
   const handleFromChange = (value) => {
     setFrom(value);
-    setFromCode('');
+    const resolvedStation = resolveExactStation(value, stationsByCode, stationsByName);
+    if (resolvedStation) {
+      setFromCode(resolvedStation.code);
+    } else if (fromCode) {
+      setFromCode('');
+    }
   };
 
   const handleToChange = (value) => {
     setTo(value);
-    setToCode('');
+    const resolvedStation = resolveExactStation(value, stationsByCode, stationsByName);
+    if (resolvedStation) {
+      setToCode(resolvedStation.code);
+    } else if (toCode) {
+      setToCode('');
+    }
+  };
+
+  // Helper to resolve a station code/name to its full name using cached stations or mock data
+  const resolveStationName = (codeOrName) => {
+    if (!codeOrName) return '';
+    const upper = String(codeOrName).toUpperCase();
+    // Try lookup by code in the map
+    const fromMap = stationsByCode.get(upper);
+    if (fromMap?.name) return fromMap.name;
+    // Fallback to mock stations array
+    const fromMock = STATIONS.find((s) => s.code === upper);
+    if (fromMock?.name) return fromMock.name;
+    // If already a name, return it
+    return codeOrName;
   };
 
   const mapApiTrainToCard = (train) => ({
     trainNo: train.trainNumber,
     name: train.trainName,
-    fromName: train.fromStation,
-    toName: train.toStation,
-    departure: train.departureTime,
-    arrival: train.arrivalTime,
+    // Resolve full station names (API may return codes only)
+    fromName: resolveStationName(train.fromStation || train.fromName),
+    toName: resolveStationName(train.toStation || train.toName),
+    departure: train.departureTime || train.departure,
+    arrival: train.arrivalTime || train.arrival,
     duration: train.duration,
     type: train.type || 'Express',
   });
@@ -393,8 +500,14 @@ export default function SearchPage() {
       return;
     }
 
-    const originCode = fromCode || resolveStationCode(from);
-    const destCode = toCode || resolveStationCode(to);
+    const originStation =
+      (fromCode ? stationsByCode.get(fromCode.trim().toUpperCase()) : null) ||
+      resolveStation(from, normalizedStations, stationsByCode, stationsByName);
+    const destStation =
+      (toCode ? stationsByCode.get(toCode.trim().toUpperCase()) : null) ||
+      resolveStation(to, normalizedStations, stationsByCode, stationsByName);
+    const originCode = originStation?.code || '';
+    const destCode = destStation?.code || '';
 
     if (!originCode || !destCode) {
       setFindError(
@@ -412,12 +525,26 @@ export default function SearchPage() {
       return;
     }
 
-    setSearched(true);
+    // Resolve full station names if only codes were entered
+    let originName = originStation?.name;
+    if (!originName || originName === originCode) {
+      const foundOrigin = stationsByCode.get(originCode);
+      if (foundOrigin) originName = foundOrigin.name;
+    }
+    let destName = destStation?.name;
+    if (!destName || destName === destCode) {
+      const foundDest = stationsByCode.get(destCode);
+      if (foundDest) destName = foundDest.name;
+    }
+    setRouteLabel({
+      from: originName ? `${originName} (${originCode})` : originCode,
+      to: destName ? `${destName} (${destCode})` : destCode,
+    });
+
     setFindLoading(true);
     setFindError(null);
     setFindMessage(null);
-    setResults([]);
-    setRouteLabel({ from: originCode, to: destCode });
+    setSearched(true);
 
     try {
       const data = await getTrainsBetween(originCode, destCode);
@@ -426,7 +553,9 @@ export default function SearchPage() {
         : Array.isArray(data)
           ? data
           : [];
-      setResults(trains.map(mapApiTrainToCard));
+      // Resolve full station names for each train using the cached stations/mock data helper
+      const enhanced = trains.map(mapApiTrainToCard);
+      setResults(enhanced);
       if (trains.length === 0) {
         setFindMessage(data?.message || 'No trains found for this route.');
       }
@@ -511,6 +640,7 @@ export default function SearchPage() {
                     onSelectStation={(s) => setFromCode(s.code)}
                     placeholder="Origin station..."
                     icon={MapPin}
+                    stations={normalizedStations}
                   />
 
                   {/* Swap button */}
@@ -531,6 +661,7 @@ export default function SearchPage() {
                     onSelectStation={(s) => setToCode(s.code)}
                     placeholder="Destination station..."
                     icon={MapPin}
+                    stations={normalizedStations}
                   />
                 </div>
 
@@ -548,7 +679,7 @@ export default function SearchPage() {
                   )}
                   {findLoading ? 'Searching...' : 'Search Trains'}
                 </motion.button>
-                <p className="text-xs text-gray-600">Use station codes (e.g. SC, BZA) or pick from suggestions</p>
+                <p className="text-xs text-gray-600"> </p>
               </div>
 
               <AnimatePresence>

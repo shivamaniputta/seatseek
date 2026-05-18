@@ -4,6 +4,32 @@ const apiService = require('./apiService');
 const cache = require('../cache/nodeCache');
 const supabase = require('../database/supabase');
 
+const STATIONS_CACHE_KEY = 'stations_supabase_all';
+
+const normalizeStationRecord = (station) => {
+  if (!station || typeof station !== 'object') return null;
+
+  const rawCode =
+    station.code ??
+    station.station_code ??
+    station.stationCode ??
+    station.stn_code ??
+    station.stnCode;
+  const rawName =
+    station.name ??
+    station.station_name ??
+    station.stationName ??
+    station.stn_name ??
+    station.stnName;
+
+  const code = String(rawCode || '').trim().toUpperCase();
+  const name = String(rawName || '').trim();
+
+  if (!code || !name) return null;
+
+  return { code, name };
+};
+
 /**
  * Get Train Live Status
  * Priority: RapidAPI (Real-time) -> Scraper (Fallback) -> Mock
@@ -170,6 +196,36 @@ const searchTrain = async (trainNo) => {
 };
 
 /**
+ * Stations
+ */
+const getStations = async () => {
+  const cachedStations = cache.get(STATIONS_CACHE_KEY);
+  if (cachedStations) return cachedStations;
+
+  const { data, error } = await supabase.from('stations').select('*');
+
+  if (error) {
+    throw new Error(`Unable to load stations from Supabase: ${error.message}`);
+  }
+
+  const uniqueStations = [];
+  const seenCodes = new Set();
+
+  for (const station of data || []) {
+    const normalized = normalizeStationRecord(station);
+    if (!normalized || seenCodes.has(normalized.code)) continue;
+
+    seenCodes.add(normalized.code);
+    uniqueStations.push(normalized);
+  }
+
+  uniqueStations.sort((a, b) => a.name.localeCompare(b.name));
+  cache.set(STATIONS_CACHE_KEY, uniqueStations, 3600);
+
+  return uniqueStations;
+};
+
+/**
  * Trains Between Stations
  */
 const getTrainsBetween = async (from, to) => {
@@ -220,6 +276,7 @@ module.exports = {
   getLiveStatus,
   getRoute,
   searchTrain,
+  getStations,
   getTrainsBetween,
   getCoachDensity
 };

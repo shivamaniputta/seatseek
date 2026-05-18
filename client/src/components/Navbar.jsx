@@ -45,16 +45,16 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden shrink-0 glow-pulse"
+              className="w-9 h-9 rounded-full flex items-center justify-center overflow-hidden shrink-0 glow-pulse"
               style={{
                 background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(99,102,241,0.05))',
                 border: '1px solid rgba(99,102,241,0.35)',
               }}
             >
               <img
-                src="/seatseek-logo.png"
+                src="/seetseek-logo.png"
                 alt="SeatSeek"
-                className={`w-full h-full object-contain scale-[1.7] transition-all ${theme === 'dark' ? 'brightness-0 invert' : ''}`}
+                className="w-full h-full object-contain scale-[1.6] transition-all"
               />
             </div>
             <span className="text-[1.05rem] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>

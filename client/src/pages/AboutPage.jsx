@@ -49,16 +49,16 @@ export default function AboutPage() {
         <motion.div {...fadeUp(0)} className="text-center mb-20">
           {/* Logo mark */}
           <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 neon-glow"
+            className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 neon-glow"
             style={{
               background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 5%, transparent))',
               border: '1px solid var(--border-accent)',
             }}
           >
             <img
-              src="/seatseek-logo.png"
+              src="/seetseek-logo.png"
               alt="SeatSeek"
-              className="w-full h-full object-contain scale-[1.7] brightness-0 invert"
+              className="w-full h-full object-contain scale-[1.6] transition-all"
             />
           </div>
 

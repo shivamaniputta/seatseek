@@ -27,6 +27,16 @@ export const searchTrain = async (trainNo) => {
   }
 };
 
+export const getStations = async () => {
+  try {
+    const response = await api.get('/stations');
+    return response.data;
+  } catch (error) {
+    console.error('API Error (Stations):', error);
+    throw error;
+  }
+};
+
 export const getTrainRoute = async (trainNo) => {
   try {
     const response = await api.get(`/route/${trainNo}`);

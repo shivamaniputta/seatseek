@@ -39,6 +39,16 @@ const searchTrain = async (req, res, next) => {
   }
 };
 
+const getStations = async (req, res, next) => {
+  try {
+    const stations = await trainService.getStations();
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.json(stations);
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getBetweenStations = async (req, res, next) => {
   try {
     const { from, to } = req.params;
@@ -78,6 +88,7 @@ module.exports = {
   getLiveStatus,
   getRoute,
   searchTrain,
+  getStations,
   getBetweenStations,
   getCoachDensity
 };

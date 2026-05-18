@@ -4,6 +4,10 @@ const morgan = require('morgan');
 const trainRoutes = require('./routes/trainRoutes');
 const { errorHandler } = require('./middleware/errorMiddleware');
 
+const adminAuthRoutes = require('./routes/admin/authRoutes');
+const adminTCRoutes = require('./routes/admin/tcRoutes');
+const adminRPFRoutes = require('./routes/admin/rpfRoutes');
+
 const app = express();
 
 // Middleware
@@ -13,6 +17,9 @@ app.use(morgan('dev'));
 
 // Routes
 app.use('/api', trainRoutes);
+app.use('/api/admin/auth', adminAuthRoutes);
+app.use('/api/admin/tc', adminTCRoutes);
+app.use('/api/admin/rpf', adminRPFRoutes);
 
 // Health Check
 app.get('/health', (req, res) => {
