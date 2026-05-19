@@ -4,7 +4,7 @@
  * This is a NEW file — it does NOT modify api.js or any existing service.
  */
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'https://seatseek.onrender.com/api';
 const SIM_BASE = `${API_BASE}/simulation`;
 
 /**
