@@ -6,7 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 
 const navLinks = [
   { label: 'Home',      to: '/' },
-  { label: 'Search',    to: '/search' },
+  { label: 'Search Trains',    to: '/search' },
   { label: 'Dashboard', to: '/dashboard' },
   { label: 'About',     to: '/about' },
 ];

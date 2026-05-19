@@ -133,55 +133,163 @@ export default function TrainDashboardPage() {
                    </h2>
                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Real-time density analysis</p>
                 </div>
-                <div className="flex gap-4">
-                   <LegendItem color="bg-green-500" label="Low" />
-                   <LegendItem color="bg-yellow-500" label="Med" />
-                   <LegendItem color="bg-red-500" label="High" />
-                </div>
+                {densityData.length > 0 && (
+                   <div className="flex gap-4">
+                      <LegendItem color="bg-green-500" label="Low" />
+                      <LegendItem color="bg-yellow-500" label="Med" />
+                      <LegendItem color="bg-orange-500" label="High" />
+                      <LegendItem color="bg-red-500 animate-pulse" label="Critical" />
+                   </div>
+                )}
              </div>
 
-             {/* Horizontal Scrollable Train */}
-             <div className="relative overflow-x-auto no-scrollbar py-6">
-                <div className="flex items-center gap-2 min-w-max px-4">
-                   {/* Locomotive */}
-                   <motion.div 
-                     initial={{ x: -100, opacity: 0 }}
-                     animate={{ x: 0, opacity: 1 }}
-                     className="w-24 h-16 bg-gradient-to-r from-blue-700 to-blue-900 rounded-l-2xl rounded-r-lg flex items-center justify-center border-b-4 border-blue-950 relative shadow-2xl"
-                   >
-                      <div className="absolute top-2 right-2 w-4 h-4 bg-yellow-400/50 rounded-full blur-sm animate-pulse" />
-                      <Zap className="w-8 h-8 text-blue-200" />
-                      <div className="absolute -bottom-1 left-4 right-4 h-1 bg-black/40 rounded-full" />
-                   </motion.div>
-
-                   {/* Coaches */}
-                   {densityData.map((coach, idx) => (
-                     <motion.div
-                       key={coach.coach}
-                       initial={{ y: 20, opacity: 0 }}
-                       animate={{ y: 0, opacity: 1 }}
-                       transition={{ delay: idx * 0.05 }}
-                       className={`relative w-20 h-16 rounded-lg border-2 flex flex-col items-center justify-center transition-all duration-300 cursor-pointer hover:-translate-y-2 group ${getDensityBg(coach.density)} ${getDensityBorder(coach.density)}`}
-                     >
-                        <span className="text-lg font-black group-hover:scale-110 transition-transform">{coach.coach}</span>
-                        <div className="w-8 h-1 bg-white/10 rounded-full mt-1 overflow-hidden">
-                           <div className={`h-full ${coach.density === 'Low' ? 'w-1/3 bg-green-400' : coach.density === 'Medium' ? 'w-2/3 bg-yellow-400' : 'w-full bg-red-400'}`} />
-                        </div>
-                        {/* Hover Tooltip */}
-                        <div className="absolute -top-14 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50">
-                           <div className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap border shadow-2xl
-                             ${coach.density === 'Low' ? 'bg-green-950 border-green-500/50 text-green-300' : coach.density === 'Medium' ? 'bg-yellow-950 border-yellow-500/50 text-yellow-300' : 'bg-red-950 border-red-500/50 text-red-300'}`}>
-                             {coach.density} Crowd
-                           </div>
-                           <div className={`w-2 h-2 rotate-45 mx-auto -mt-1 border-r border-b
-                             ${coach.density === 'Low' ? 'bg-green-950 border-green-500/50' : coach.density === 'Medium' ? 'bg-yellow-950 border-yellow-500/50' : 'bg-red-950 border-red-500/50'}`} />
-                        </div>
-                     </motion.div>
-                   ))}
+             {densityData.length === 0 ? (
+                /* Grey Placeholder for Unsupported Trains */
+                <div className="flex flex-col items-center justify-center py-10 gap-4 text-center">
+                   <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
+                      <AlertCircle className="w-7 h-7 text-gray-500" />
+                   </div>
+                   <div>
+                      <p className="text-sm font-bold text-gray-300">SeatSeek is currently not implemented for this train.</p>
+                      <p className="text-xs text-gray-500 mt-1">Coach crowd visualization is only available for 30 supported trains.</p>
+                   </div>
+                   <div className="flex gap-2 flex-wrap justify-center mt-4 opacity-30">
+                      <div className="w-20 h-16 rounded-xl bg-gray-500/10 border border-gray-500/20" />
+                      <div className="w-20 h-16 rounded-xl bg-gray-500/10 border border-gray-500/20" />
+                      <div className="w-20 h-16 rounded-xl bg-gray-500/10 border border-gray-500/20" />
+                      <div className="w-20 h-16 rounded-xl bg-gray-500/10 border border-gray-500/20" />
+                      <div className="w-20 h-16 rounded-xl bg-gray-500/10 border border-gray-500/20" />
+                      <div className="w-20 h-16 rounded-xl bg-gray-500/10 border border-gray-500/20" />
+                   </div>
                 </div>
-             </div>
+             ) : (
+                /* Supported Trains - Exact Match to Screenshot Layout */
+                <>
+                   {/* Horizontal Scrollable Train */}
+                   <div className="relative overflow-x-auto no-scrollbar py-6 border-b border-white/5">
+                      <div className="flex items-center gap-2 min-w-max px-4">
+                         {/* Locomotive */}
+                         <motion.div 
+                           initial={{ x: -100, opacity: 0 }}
+                           animate={{ x: 0, opacity: 1 }}
+                           className="w-24 h-16 bg-gradient-to-r from-blue-700 to-blue-900 rounded-l-2xl rounded-r-lg flex flex-col items-center justify-center border-2 border-blue-500/50 relative shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+                         >
+                            <div className="absolute top-2 right-2 w-2 h-2 bg-blue-400 rounded-full blur-[2px] animate-pulse" />
+                            <Zap className="w-6 h-6 text-blue-200" />
+                            <span className="text-[8px] font-black text-blue-300 uppercase tracking-widest mt-1">ENGINE</span>
+                         </motion.div>
+
+                         {/* Coaches */}
+                         {densityData.map((coach, idx) => {
+                            const isEOG = coach.coachType === 'EOG';
+                            if (isEOG) {
+                               return (
+                                  <div key={coach.coach} className="flex flex-col items-center justify-center w-16 h-16 rounded-lg bg-gray-500/5 border border-gray-500/15 opacity-40">
+                                     <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest">EOG</span>
+                                  </div>
+                               );
+                            }
+
+                            let borderColor = 'border-green-500/50 shadow-[0_0_12px_rgba(34,197,94,0.2)]';
+                            let textColor = 'text-green-400';
+                            if (coach.status === 'Critical') {
+                               borderColor = 'border-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.4)] animate-pulse';
+                               textColor = 'text-red-400';
+                            } else if (coach.status === 'High') {
+                               borderColor = 'border-orange-500/60 shadow-[0_0_12px_rgba(249,115,22,0.3)]';
+                               textColor = 'text-orange-400';
+                            } else if (coach.density === 'Medium' || coach.status === 'Moderate') {
+                               borderColor = 'border-yellow-500/60 shadow-[0_0_12px_rgba(234,179,8,0.3)]';
+                               textColor = 'text-yellow-400';
+                            }
+
+                            return (
+                               <motion.div
+                                 key={coach.coach}
+                                 initial={{ y: 20, opacity: 0 }}
+                                 animate={{ y: 0, opacity: 1 }}
+                                 transition={{ delay: idx * 0.05 }}
+                                 className={`relative w-20 h-16 rounded-lg border-2 flex flex-col items-center justify-center transition-all duration-300 cursor-pointer hover:-translate-y-2 group bg-[#0a0c10]/40 ${borderColor}`}
+                               >
+                                  <span className="text-sm font-black text-white group-hover:scale-115 transition-transform">{coach.coach}</span>
+                                  <div className="w-10 h-[1px] bg-white/10 my-1" />
+                                  <span className={`text-[10px] font-black ${textColor}`}>{coach.passengers}</span>
+                               </motion.div>
+                            );
+                         })}
+                      </div>
+                   </div>
+
+                   {/* Composition Label */}
+                   <div className="text-center py-4 text-[9px] font-black text-gray-500 uppercase tracking-[0.25em]">
+                      COMPOSITION · ESTIMATED LAYOUT
+                   </div>
+
+                   {/* Grid of Coach Cards */}
+                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-2">
+                      {densityData.filter(c => c.coachType !== 'EOG').map((coach, idx) => {
+                         let statusLabel = 'LOW';
+                         let statusColorClass = 'text-green-400';
+                         let progressBg = 'bg-green-500';
+                         let cardBorder = 'border-green-500/20 shadow-[0_0_15px_rgba(34,197,94,0.04)]';
+                         
+                         if (coach.status === 'Critical') {
+                            statusLabel = 'CRITICAL';
+                            statusColorClass = 'text-red-500 animate-pulse font-black';
+                            progressBg = 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]';
+                            cardBorder = 'border-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.12)] animate-[pulse_2s_infinite]';
+                         } else if (coach.status === 'High') {
+                            statusLabel = 'HIGH';
+                            statusColorClass = 'text-orange-500 font-bold';
+                            progressBg = 'bg-orange-500';
+                            cardBorder = 'border-orange-500/30 shadow-[0_0_15px_rgba(249,115,22,0.08)]';
+                         } else if (coach.density === 'Medium' || coach.status === 'Moderate') {
+                            statusLabel = 'MEDIUM';
+                            statusColorClass = 'text-yellow-500 font-semibold';
+                            progressBg = 'bg-yellow-500';
+                            cardBorder = 'border-yellow-500/30 shadow-[0_0_15px_rgba(234,179,8,0.08)]';
+                         }
+
+                         return (
+                            <motion.div
+                              key={coach.coach}
+                              initial={{ opacity: 0, scale: 0.96 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ delay: idx * 0.04 }}
+                              className={`p-5 rounded-2xl bg-[#161b22] border-2 backdrop-blur-md flex flex-col justify-between h-32 transition-all hover:scale-[1.02] duration-300 ${cardBorder}`}
+                            >
+                               <div className="flex items-center justify-between">
+                                  <span className="text-lg font-black text-white">{coach.coach}</span>
+                                  <span className={`text-[10px] font-black uppercase tracking-widest ${statusColorClass}`}>
+                                     {statusLabel}
+                                  </span>
+                               </div>
+
+                               <div className="my-2">
+                                  <div className="w-full h-2.5 bg-white/5 rounded-full overflow-hidden border border-white/10">
+                                     <div
+                                       className={`h-full rounded-full transition-all duration-700 ${progressBg}`}
+                                       style={{ width: `${Math.min(coach.densityPct, 100)}%` }}
+                                     />
+                                  </div>
+                               </div>
+
+                               <div className="flex items-center justify-between text-[11px] font-black text-gray-400">
+                                  <span>
+                                     <span className={statusColorClass}>{coach.passengers}</span>
+                                     <span className="text-gray-600 font-semibold"> / {coach.capacity || 113} passengers</span>
+                                  </span>
+                                  <span className={statusColorClass}>{coach.densityPct}%</span>
+                               </div>
+                            </motion.div>
+                         );
+                      })}
+                   </div>
+                </>
+             )}
           </div>
         </section>
+
 
         {/* Section 2: Journey Timeline */}
         <section className="px-4 space-y-6">

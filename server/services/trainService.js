@@ -123,14 +123,19 @@ const getLiveStatus = async (trainNo, requestedDate) => {
       const info = await railwayService.getTrainInfo(trainNo);
       if (!info) return null; // No mock fallback if train is truly unknown
 
-      const route = await railwayService.getTrainRouteData(trainNo);
+      let route = await railwayService.getTrainRouteData(trainNo);
+      if (!route || route.length === 0) {
+        const { getFallbackRoute } = require('../data/fallbackRoutes');
+        route = getFallbackRoute(trainNo, info);
+      }
+
       let currentStation = info.originName ? `${info.originName} (${info.originCode})` : "Origin";
       let nextStation = info.destinationName ? `${info.destinationName} (${info.destinationCode})` : "Destination";
 
+      const middleIdx = Math.max(0, Math.floor(route.length / 3));
       if (route && route.length > 1) {
-        const currentIndex = Math.max(0, Math.floor(route.length / 3));
-        const nextIndex = Math.min(currentIndex + 1, route.length - 1);
-        currentStation = `${route[currentIndex].stationName} (${route[currentIndex].stationCode})`;
+        const nextIndex = Math.min(middleIdx + 1, route.length - 1);
+        currentStation = `${route[middleIdx].stationName} (${route[middleIdx].stationCode})`;
         nextStation = `${route[nextIndex].stationName} (${route[nextIndex].stationCode})`;
       }
 
@@ -139,11 +144,19 @@ const getLiveStatus = async (trainNo, requestedDate) => {
         currentStation,
         nextStation,
         delay: 5,
-        platform: 1,
-        eta: info.arrival || "Soon",
+        platform: route[middleIdx]?.platform || "1",
+        eta: route[middleIdx]?.arrivalTime === 'First' ? (route[middleIdx]?.departureTime || "08:00") : (route[middleIdx]?.arrivalTime || "Soon"),
         status: "Running",
         lastUpdated: new Date().toISOString(),
-        dataSource: 'Scraper'
+        dataSource: 'Scraper',
+        stations: route.map(s => ({
+          stationCode: s.stationCode,
+          stationName: s.stationName,
+          arrivalTime: s.arrivalTime === 'First' ? null : s.arrivalTime,
+          departureTime: s.departureTime === 'Last' ? null : s.departureTime,
+          platform: s.platform || "1",
+          distance: s.distance || "0"
+        }))
       };
     } catch (fallbackError) {
       return null;
@@ -160,8 +173,12 @@ const getRoute = async (trainNo) => {
   if (cachedData) return cachedData;
 
   try {
-    // Try scraper first for full route as it's often more detailed
-    const route = await railwayService.getTrainRouteData(trainNo);
+    let route = await railwayService.getTrainRouteData(trainNo);
+    if (!route || route.length === 0) {
+      const { getFallbackRoute } = require('../data/fallbackRoutes');
+      const info = await railwayService.getTrainInfo(trainNo) || {};
+      route = getFallbackRoute(trainNo, info);
+    }
     if (route && route.length > 0) {
       cache.set(cacheKey, route, 86400); 
       return route;
@@ -171,6 +188,7 @@ const getRoute = async (trainNo) => {
     return [];
   }
 };
+
 
 /**
  * Search Train
@@ -243,19 +261,34 @@ const getTrainsBetween = async (from, to) => {
 };
 
 /**
- * Get Coach Density (Simulated for now)
+ * Get Coach Density (Simulation Integrated)
  */
+const simulationEngine = require('../simulation/engine');
+
 const getCoachDensity = async (trainNo) => {
-  // In future, this will fetch from sensor_logs or AI prediction service
-  return [
-    { coach: "D1", density: "Low", passengers: 34 },
-    { coach: "D2", density: "Medium", passengers: 61 },
-    { coach: "D3", density: "High", passengers: 97 },
-    { coach: "D4", density: "Medium", passengers: 45 },
-    { coach: "D5", density: "Low", passengers: 12 },
-    { coach: "D6", density: "High", passengers: 88 }
-  ];
+  const simData = simulationEngine.getTrainData(trainNo);
+  if (simData && simData.coaches) {
+    return simData.coaches.map(c => {
+      let density = 'Low';
+      if (c.status === 'Critical') density = 'Critical';
+      else if (c.status === 'High') density = 'High';
+      else if (c.status === 'Moderate') density = 'Medium';
+      
+      return {
+        coach: c.coachId,
+        density,
+        passengers: c.passengers,
+        capacity: c.capacity,
+        densityPct: c.densityPct,
+        status: c.status,
+        coachType: c.coachType,
+        recommendation: c.recommendation
+      };
+    });
+  }
+  return [];
 };
+
 
 // Helper for Mock Data
 const getMockLiveStatus = (trainNo) => ({
