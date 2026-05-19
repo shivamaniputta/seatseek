@@ -222,9 +222,12 @@ export default function TrainDashboardPage() {
                        const isPast = !isCurrent && i < (liveData.stations || routeData).findIndex(s => liveData.currentStation?.includes(s.stationCode));
 
                        return (
-                          <div key={i} className={`relative flex items-center justify-between group py-2 px-1 md:px-2 transition-all duration-500 ${isCurrent ? 'border-l-2 border-blue-500 pl-2 md:pl-3 bg-blue-500/[0.04]' : 'border-l-2 border-transparent'} ${isPast ? 'opacity-40' : ''}`}>
+                          <div key={i} className={`relative grid grid-cols-3 items-center group py-3 px-6 transition-all duration-500 ${isCurrent ? 'bg-blue-500/[0.04]' : ''} ${isPast ? 'opacity-40' : ''}`}>
+                             {isCurrent && (
+                                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]" />
+                             )}
                              {/* Left: Arr Time */}
-                             <div className="w-[42%] md:w-[40%] text-right pr-3 md:pr-8">
+                             <div className="text-right pr-3 md:pr-8">
                                 <div className={`text-xs md:text-sm font-bold transition-colors ${isCurrent ? 'text-blue-400' : 'text-gray-400'}`}>{station.arrivalTime || '--:--'}</div>
                                 {Number(liveData.delay) > 0 && isPast && (
                                    <div className="text-[9px] font-bold text-red-500 italic mt-0.5">{addMinutes(station.arrivalTime, liveData.delay)}</div>
@@ -232,7 +235,7 @@ export default function TrainDashboardPage() {
                              </div>
 
                              {/* Middle: Active Train / Node */}
-                             <div className="relative z-10 flex items-center justify-center w-6 md:w-8 h-6 md:h-8">
+                             <div className="relative z-10 flex items-center justify-center justify-self-center w-6 md:w-8 h-6 md:h-8">
                                 {isCurrent ? (
                                    <motion.div 
                                      animate={{ y: [-3, 3, -3] }}
@@ -254,7 +257,7 @@ export default function TrainDashboardPage() {
                              </div>
 
                              {/* Right: Stn Info + Dep Time */}
-                             <div className="w-[42%] md:w-[40%] pl-3 md:pl-8 flex flex-col md:flex-row items-start md:justify-between">
+                             <div className="pl-3 md:pl-8 flex flex-col md:flex-row items-start md:justify-between w-full gap-2">
                                 <div className={`transition-all duration-500 mb-0.5 md:mb-0 w-[60%] md:w-auto ${isCurrent ? 'md:scale-105 md:translate-x-1' : ''}`}>
                                    <h4 className={`text-[11px] md:text-sm font-black leading-tight tracking-tight transition-colors line-clamp-1 md:line-clamp-none ${isCurrent ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.3)]' : 'text-white'}`} title={station.stationName}>
                                       {station.stationName}
