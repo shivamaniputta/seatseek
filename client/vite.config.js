@@ -25,12 +25,12 @@ export default defineConfig({
 
         icons: [
           {
-            src: '/seatseek-logo.png',
+            src: '/seetseek-logo.png',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: '/seatseek-logo.png',
+            src: '/seetseek-logo.png',
             sizes: '512x512',
             type: 'image/png',
           },
