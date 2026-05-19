@@ -92,12 +92,40 @@ function StationInput({ label, value, onChange, onSelectStation, placeholder, ic
     const query = String(value || '').trim().toLowerCase();
     if (!query) return [];
 
-    return stations
-      .filter(
-        (station) =>
-          station.nameLower.includes(query) || station.codeLower.includes(query)
-      )
-      .slice(0, 6);
+    const matches = stations.filter(
+      (station) =>
+        station.nameLower.includes(query) || station.codeLower.includes(query)
+    );
+
+    // Sort matches: Exact code match first, then code starts with, then name starts with, then others
+    matches.sort((a, b) => {
+      // 1. Exact code match
+      const aExactCode = a.codeLower === query;
+      const bExactCode = b.codeLower === query;
+      if (aExactCode && !bExactCode) return -1;
+      if (!aExactCode && bExactCode) return 1;
+
+      // 2. Code starts with query
+      const aCodeStarts = a.codeLower.startsWith(query);
+      const bCodeStarts = b.codeLower.startsWith(query);
+      if (aCodeStarts && !bCodeStarts) return -1;
+      if (!aCodeStarts && bCodeStarts) return 1;
+
+      // 3. Name starts with query
+      const aNameStarts = a.nameLower.startsWith(query);
+      const bNameStarts = b.nameLower.startsWith(query);
+      if (aNameStarts && !bNameStarts) return -1;
+      if (!aNameStarts && bNameStarts) return 1;
+
+      // 4. Slower search query length matching for codes
+      if (a.code.length !== b.code.length) {
+        return a.code.length - b.code.length;
+      }
+
+      return a.name.localeCompare(b.name);
+    });
+
+    return matches.slice(0, 6);
   }, [stations, value]);
 
   useEffect(() => {
@@ -421,7 +449,23 @@ export default function SearchPage() {
       try {
         const data = await getStations();
         if (!cancelled) {
-          setStations(Array.isArray(data) && data.length > 0 ? data : (Array.isArray(STATIONS) ? STATIONS : []));
+          // Merge API stations with mock stations, keeping mock stations as a guarantee and avoiding duplicates
+          const apiStations = Array.isArray(data) ? data : [];
+          const merged = [...(Array.isArray(STATIONS) ? STATIONS : [])];
+          const seen = new Set(merged.map(s => String(s.code || s.stationCode || '').trim().toUpperCase()));
+          
+          for (const s of apiStations) {
+            const code = String(s.code || s.stationCode || '').trim().toUpperCase();
+            if (code && !seen.has(code)) {
+              seen.add(code);
+              merged.push({
+                code,
+                name: String(s.name || s.stationName || '').trim()
+              });
+            }
+          }
+          
+          setStations(merged);
         }
       } catch (error) {
         console.error('Station cache load failed:', error);
