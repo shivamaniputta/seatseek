@@ -10,9 +10,16 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
 
+      includeAssets: [
+        'seetseek-logo.png',
+      ],
+
       manifest: {
+        id: '/',
+
         name: 'SeatSeek',
         short_name: 'SeatSeek',
+
         description: 'Real-Time Train Density Monitoring System',
 
         theme_color: '#0a0e1a',
@@ -22,6 +29,13 @@ export default defineConfig({
         orientation: 'portrait',
 
         start_url: '/',
+
+        categories: [
+          'business',
+          'productivity',
+          'utilities',
+          'travel',
+        ],
 
         icons: [
           {
@@ -34,7 +48,21 @@ export default defineConfig({
             sizes: '512x512',
             type: 'image/png',
           },
+          {
+            src: '/seetseek-logo.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
+      },
+
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+      },
+
+      devOptions: {
+        enabled: true,
       },
     }),
   ],
