@@ -1,9 +1,9 @@
-# 🚆 SeatSeek - Train Intelligence Platform
+#  SeatSeek - Train Crowd density monitering system
 
-SeatSeek is a production-ready train intelligence platform that provides real-time train running status, route tracking, and coach-wise crowd density visualization. Designed for scalability, it leverages IoT sensor data and AI-based predictions to help passengers board smarter.
+SeatSeek is a production-ready Train Crowd density monitering system that provides real-time train running status, route tracking, and coach-wise crowd density visualization. Designed for scalability, it leverages IoT sensor data to help passengers board smarter.
 
 
-## 🌟 Key Features
+##  Key Features
 
 - **Live Train Status**: Real-time tracking with station-by-station updates.
 - **Coach-wise Crowd Density**: Visual representation of occupancy levels (Low, Medium, High).
@@ -12,7 +12,7 @@ SeatSeek is a production-ready train intelligence platform that provides real-ti
 - **Caching Layer**: Optimized performance using `node-cache`.
 - **Production-Ready**: Modular backend, centralized error handling, and robust data services.
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 ### Frontend
 - **React + Vite**: High-performance frontend framework.
@@ -27,7 +27,7 @@ SeatSeek is a production-ready train intelligence platform that provides real-ti
 - **Node-Cache**: High-speed in-memory data caching.
 - **Cheerio/Axios**: Robust data scraping and API aggregation.
 
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 seatseek/
@@ -46,7 +46,7 @@ seatseek/
       └── cache/
 ```
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Prerequisites
 - Node.js (v18+)
@@ -69,14 +69,14 @@ seatseek/
    npm run dev
    ```
 
-## 📖 Documentation
+##  Documentation
 
 - [Setup Guide](docs/setup_guide.md)
 - [API Documentation](docs/api_docs.md)
 - [Supabase Configuration](docs/supabase_setup.md)
 - [Deployment Guide](docs/deployment_guide.md)
 
-## 🔮 Future Roadmap
+##  Future Roadmap
 
 - **IoT Integration**: Direct ingestion of GPS/IR data from ESP32 modules.
 - **AI Predictions**: Machine learning models for predicting coach density based on historical data.
