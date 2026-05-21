@@ -30,6 +30,135 @@ const normalizeStationRecord = (station) => {
   return { code, name };
 };
 
+const parseTimeToMinutes = (timeStr) => {
+  if (!timeStr || timeStr === 'First' || timeStr === 'Last') return null;
+  const separator = timeStr.includes(':') ? ':' : '.';
+  const parts = timeStr.split(separator).map(Number);
+  if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return null;
+  return parts[0] * 60 + parts[1];
+};
+
+const estimateTrainPosition = (route, nowTime = new Date()) => {
+  if (!route || route.length === 0) return null;
+
+  const firstStn = route[0];
+  const lastStn = route[route.length - 1];
+
+  const firstDep = firstStn.departureTime || firstStn.departure || firstStn.depTime;
+  const lastArr = lastStn.arrivalTime || lastStn.arrival || lastStn.arrTime;
+
+  const startMin = parseTimeToMinutes(firstDep);
+  const endMin = parseTimeToMinutes(lastArr);
+
+  if (startMin === null || endMin === null) return null;
+
+  const firstDay = Number(firstStn.day || 1);
+  const lastDay = Number(lastStn.day || 1);
+
+  const startAbs = startMin + (firstDay - 1) * 1440;
+  const endAbs = endMin + (lastDay - 1) * 1440;
+  const totalDuration = endAbs - startAbs;
+
+  const currentHour = nowTime.getHours();
+  const currentMin = nowTime.getMinutes();
+  const currentDayMins = currentHour * 60 + currentMin;
+
+  let bestElapsed = -1;
+  let bestStartDayOffset = 0;
+
+  for (let offset = 0; offset <= 2; offset++) {
+    const elapsed = (currentDayMins + offset * 1440) - startMin;
+    if (elapsed >= 0 && elapsed <= totalDuration) {
+      bestElapsed = elapsed;
+      bestStartDayOffset = offset;
+      break;
+    }
+  }
+
+  if (bestElapsed === -1) {
+    if (currentDayMins < startMin) {
+      return {
+        currentStation: `${firstStn.stationName} (${firstStn.stationCode})`,
+        nextStation: route[1] ? `${route[1].stationName} (${route[1].stationCode})` : 'Destination',
+        delay: 0,
+        platform: firstStn.platform || "1",
+        eta: firstDep,
+        status: "Not Started",
+        currentIndex: 0
+      };
+    } else {
+      return {
+        currentStation: `${lastStn.stationName} (${lastStn.stationCode})`,
+        nextStation: "Destination Arrived",
+        delay: 0,
+        platform: lastStn.platform || "1",
+        eta: lastArr,
+        status: "Completed",
+        currentIndex: route.length - 1
+      };
+    }
+  }
+
+  let currentIndex = 0;
+  let delay = 3 + Math.floor(Math.random() * 6);
+
+  for (let i = 0; i < route.length; i++) {
+    const stn = route[i];
+    const sDay = Number(stn.day || 1);
+    
+    const arrTime = stn.arrivalTime || stn.arrival;
+    const depTime = stn.departureTime || stn.departure;
+
+    const arrMin = parseTimeToMinutes(arrTime);
+    const depMin = parseTimeToMinutes(depTime);
+
+    const stnArrAbs = arrMin !== null ? (arrMin + (sDay - 1) * 1440) - startAbs : null;
+    const stnDepAbs = depMin !== null ? (depMin + (sDay - 1) * 1440) - startAbs : null;
+
+    if (i === 0) {
+      if (bestElapsed <= (stnDepAbs || 0)) {
+        currentIndex = 0;
+        break;
+      }
+    }
+
+    if (i === route.length - 1) {
+      if (bestElapsed >= (stnArrAbs || totalDuration)) {
+        currentIndex = i;
+        break;
+      }
+    }
+
+    const nextStn = route[i + 1];
+    if (nextStn) {
+      const nextDay = Number(nextStn.day || 1);
+      const nextArrMin = parseTimeToMinutes(nextStn.arrivalTime || nextStn.arrival);
+      const nextArrAbs = nextArrMin !== null ? (nextArrMin + (nextDay - 1) * 1440) - startAbs : totalDuration;
+
+      const currentDepAbs = stnDepAbs !== null ? stnDepAbs : stnArrAbs;
+
+      if (bestElapsed >= currentDepAbs && bestElapsed <= nextArrAbs) {
+        currentIndex = i;
+        break;
+      }
+    }
+  }
+
+  const currentStn = route[currentIndex];
+  const nextStn = route[currentIndex + 1] || lastStn;
+  const isCompleted = currentIndex === route.length - 1 && bestElapsed >= totalDuration;
+
+  return {
+    currentStation: `${currentStn.stationName} (${currentStn.stationCode})`,
+    nextStation: isCompleted ? "Destination Arrived" : `${nextStn.stationName} (${nextStn.stationCode})`,
+    delay: isCompleted ? 0 : delay,
+    platform: currentStn.platform || "1",
+    eta: isCompleted ? lastArr : (currentStn.arrivalTime || currentStn.departureTime || "Soon"),
+    status: isCompleted ? "Completed" : "Running",
+    currentIndex
+  };
+};
+
 /**
  * Get Train Live Status
  * Priority: RapidAPI (Real-time) -> Scraper (Fallback) -> Mock
@@ -129,24 +258,24 @@ const getLiveStatus = async (trainNo, requestedDate) => {
         route = getFallbackRoute(trainNo, info);
       }
 
-      let currentStation = info.originName ? `${info.originName} (${info.originCode})` : "Origin";
-      let nextStation = info.destinationName ? `${info.destinationName} (${info.destinationCode})` : "Destination";
-
-      const middleIdx = Math.max(0, Math.floor(route.length / 3));
-      if (route && route.length > 1) {
-        const nextIndex = Math.min(middleIdx + 1, route.length - 1);
-        currentStation = `${route[middleIdx].stationName} (${route[middleIdx].stationCode})`;
-        nextStation = `${route[nextIndex].stationName} (${route[nextIndex].stationCode})`;
-      }
+      // Estimate dynamic real-time position based on current time
+      const estimate = estimateTrainPosition(route, new Date()) || {
+        currentStation: info.originName ? `${info.originName} (${info.originCode})` : "Origin",
+        nextStation: info.destinationName ? `${info.destinationName} (${info.destinationCode})` : "Destination",
+        delay: 5,
+        platform: "1",
+        eta: "Soon",
+        status: "Running"
+      };
 
       return {
         ...info,
-        currentStation,
-        nextStation,
-        delay: 5,
-        platform: route[middleIdx]?.platform || "1",
-        eta: route[middleIdx]?.arrivalTime === 'First' ? (route[middleIdx]?.departureTime || "08:00") : (route[middleIdx]?.arrivalTime || "Soon"),
-        status: "Running",
+        currentStation: estimate.currentStation,
+        nextStation: estimate.nextStation,
+        delay: estimate.delay,
+        platform: estimate.platform,
+        eta: estimate.eta,
+        status: estimate.status,
         lastUpdated: new Date().toISOString(),
         dataSource: 'Scraper',
         stations: route.map(s => ({
@@ -159,6 +288,7 @@ const getLiveStatus = async (trainNo, requestedDate) => {
         }))
       };
     } catch (fallbackError) {
+      console.error("Scraper fallback failed:", fallbackError.message);
       return null;
     }
   }

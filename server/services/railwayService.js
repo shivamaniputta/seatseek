@@ -26,7 +26,7 @@ const getTrainInfo = async (trainNo) => {
     const trainDetails = mainSection.substring(startIndex + 1).split('~');
     
     // Extract trainId using regex from the whole rawData for better reliability
-    const trainIdMatch = rawData.match(/~MAIL_EXPRESS~([0-9]+)~/i) || rawData.match(/~([0-9]{4,10})~/);
+    const trainIdMatch = rawData.match(/~[A-Z_]{3,25}~([0-9]{3,8})~/);
     const trainId = trainIdMatch ? trainIdMatch[1] : null;
 
     return {

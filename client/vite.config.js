@@ -58,11 +58,12 @@ export default defineConfig({
       },
 
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,png,svg}'],
       },
 
       devOptions: {
         enabled: true,
+        suppressWarnings: true,
       },
     }),
   ],
