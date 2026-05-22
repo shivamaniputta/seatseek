@@ -89,10 +89,10 @@ function UptimeBar({ pct }) {
 }
 
 const trains = [
-  { no: '17406', name: 'Krishna Express',    route: 'GLA → KMT', status: 'live',    uptime: 100, coaches: 8  },
-  { no: '17202', name: 'Golconda Express',   route: 'GLA → KMT', status: 'live',    uptime: 98,  coaches: 7  },
-  { no: '12704', name: 'Falaknuma Express',  route: 'HYB → MAS', status: 'delayed', uptime: 100, coaches: 12 },
-  { no: '17033', name: 'Singareni Passenger',route: 'GLA → OEA', status: 'live',    uptime: 95,  coaches: 6  },
+  { no: '12002', name: 'Shatabdi Express',    route: 'RKMP → NDLS', status: 'live',    uptime: 100, coaches: 8  },
+  { no: '12001', name: 'Shatabdi Express',   route: 'NDLS → RKMP', status: 'live',    uptime: 98,  coaches: 7  },
+  { no: '12951', name: 'Mumbai Rajdhani Express',  route: 'MMCT → NDLS', status: 'delayed', uptime: 100, coaches: 12 },
+  { no: '12952', name: 'Mumbai Rajdhani Express',route: 'NDLS → MMCT', status: 'live',    uptime: 95,  coaches: 6  },
 ];
 
 export default function DashboardPage() {

@@ -44,8 +44,8 @@ function HeroCoachCard() {
         Live
       </div>
 
-      <p className="text-xs font-bold tracking-widest uppercase mb-0.5" style={s.textMuted}>Crowd Intelligence</p>
-      <h3 className="text-base font-bold mb-5" style={s.textPrimary}>17406 · Krishna Express</h3>
+      <p className="text-xs font-bold tracking-widest uppercase mb-0.5" style={s.textMuted}>Crowd Density Monitor</p>
+      <h3 className="text-base font-bold mb-5" style={s.textPrimary}>12002 · Shatabdi Express</h3>
 
       <div className="space-y-3.5">
         {coaches.map((coach, idx) => (
@@ -97,7 +97,7 @@ function HeroCoachCard() {
         className="mt-5 pt-4 flex items-center justify-between text-xs"
         style={{ borderTop: '1px solid var(--border-primary)' }}
       >
-        <span style={s.textMuted}>Garla → Khammam</span>
+        <span style={s.textMuted}>Rani Kamalapati → New Delhi</span>
         <span className="font-semibold" style={s.accent}>5 coaches · Live</span>
       </div>
     </div>
@@ -222,7 +222,7 @@ function LiveDemoPreview() {
         >
           {/* Fake search bar */}
           <div className="flex gap-3 mb-7">
-            {['Garla', 'Khammam'].map((station, i) => (
+            {['RMKP', 'NDLS'].map((station, i) => (
               <div
                 key={station}
                 className="flex-1 p-3.5 rounded-xl border"
@@ -238,8 +238,8 @@ function LiveDemoPreview() {
 
           {/* Coach rows */}
           {[
-            { label: '1A · First AC',  pct: 28,  color: 'var(--success)', badge: 'Comfortable' },
-            { label: '3A · Third AC',  pct: 88,  color: '#f97316',        badge: 'Very Crowded' },
+            { label: 'C1 · First AC',  pct: 28,  color: 'var(--success)', badge: 'Comfortable' },
+            { label: 'C2 · Third AC',  pct: 88,  color: '#f97316',        badge: 'Very Crowded' },
           ].map(row => (
             <div
               key={row.label}
@@ -399,16 +399,7 @@ export default function HomePage() {
 
             {/* Left: Copy */}
             <div className="max-w-xl">
-              {/* Tag */}
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="inline-flex items-center gap-2 badge badge-indigo mb-7"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse inline-block" />
-                Railway Crowd Intelligence · Live
-              </motion.div>
+
 
               {/* Headline */}
               <motion.h1
