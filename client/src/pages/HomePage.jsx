@@ -236,7 +236,7 @@ function LiveDemoPreview() {
             ))}
           </div>
 
-          {/* Coach rows */}
+          {/* Coach rows  */}
           {[
             { label: 'C1 · First AC',  pct: 28,  color: 'var(--success)', badge: 'Comfortable' },
             { label: 'C2 · Third AC',  pct: 88,  color: '#f97316',        badge: 'Very Crowded' },
