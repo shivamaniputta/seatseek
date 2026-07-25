@@ -388,7 +388,7 @@ export default function TrainDashboardPage() {
         ]);
         const status = Array.isArray(statusData) ? statusData[0] : statusData;
         setLiveData(status || null);
-        setDensityData(Array.isArray(density) ? density : []);
+        setDensityData(Array.isArray(density) ? density.slice(0, 4) : []);
         setRouteData(Array.isArray(route)   ? route   : []);
         setError(null);
       } catch (err) {

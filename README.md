@@ -225,21 +225,19 @@ VITE_API_URL=http://localhost:5000
 
 ### 2. Booting Up the Application
 
-#### Step A: Run the Backend Server
-```bash
-cd server
-npm install
-npm run dev
-```
-The server will boot and run on `http://localhost:5000`.
+You can run both the client and server concurrently from the root directory.
 
-#### Step B: Run the React Client
+#### Step A: Install Dependencies
 ```bash
-cd client
-npm install
+# Installs dependencies for both client and server
+npm run install-all
+```
+
+#### Step B: Start Development Servers
+```bash
+# Starts both backend (localhost:5000) and frontend (localhost:5173) concurrently
 npm run dev
 ```
-Open your browser and navigate to `http://localhost:5173`.
 
 ---
 

@@ -16,8 +16,8 @@
   --text-secondary:#9999bb;
   --text-muted:    #55556a;
 
-  --border-primary:  rgba(255,255,255,0.07);
-  --border-accent:   rgba(99,102,241,0.35);
+  --border-primary:  rgba(255,255,255,0.18);
+  --border-accent:   rgba(99,102,241,0.45);
 
   --card-bg:    rgba(22,22,31,0.7);
   --card-hover: rgba(28,28,40,0.9);

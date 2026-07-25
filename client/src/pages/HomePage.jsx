@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Search, ArrowRight, Frown, Clock, HelpCircle,
-  Radio, Cpu, Cloud, Smartphone, Smile, Zap, Shield, ChevronRight
+  Radio, Cpu, Cloud, Smartphone, Smile, Zap, Shield, ChevronRight,
+  Camera, BrainCircuit, Monitor, Database, Sparkles, LayoutDashboard, Users, Play
 } from 'lucide-react';
 import { getBarColor, getCoachGlowClass } from '../data/mockData';
 
@@ -107,9 +108,9 @@ function HeroCoachCard() {
 /* ─── Problem Cards ─────────────────────── */
 function ProblemSection() {
   const items = [
-    { icon: Frown,       title: 'No Visibility',      desc: 'You board blind, with no idea which coach is packed.' },
-    { icon: Clock,       title: 'Wasted Time',         desc: 'Walking coach-to-coach searching for a seat — fixed.' },
-    { icon: HelpCircle,  title: 'Stressful Boarding',  desc: 'Peak hours feel chaotic. SeatSeek makes it calm.' },
+    { icon: Frown,       title: 'No Visibility',      desc: 'You board blind, with no idea which coach is packed.', color: 'var(--accent-light)' },
+    { icon: Clock,       title: 'Wasted Time',         desc: 'Walking coach-to-coach searching for a seat — fixed.', color: 'var(--accent-light)' },
+    { icon: HelpCircle,  title: 'Stressful Boarding',  desc: 'Peak hours feel chaotic. SeatSeek makes it calm.', color: 'var(--accent-light)' },
   ];
 
   return (
@@ -120,16 +121,28 @@ function ProblemSection() {
             <motion.div
               key={item.title}
               {...fadeUp(i * 0.1)}
-              className="card p-6 flex items-start gap-4"
+              whileHover={{ y: -5, boxShadow: `0 8px 24px color-mix(in srgb, ${item.color} 15%, transparent)` }}
+              className="card p-6 flex items-start gap-5 relative overflow-hidden group transition-all duration-300"
+              style={{ borderTop: `3px solid color-mix(in srgb, ${item.color} 40%, transparent)` }}
             >
+              {/* Subtle background glow on hover */}
+              <div 
+                className="absolute -top-10 -right-10 w-32 h-32 rounded-full blur-3xl opacity-0 group-hover:opacity-15 transition-opacity duration-500 pointer-events-none"
+                style={{ background: item.color }}
+              />
+              
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)' }}
+                className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 shadow-sm"
+                style={{ 
+                  background: `color-mix(in srgb, ${item.color} 12%, transparent)`, 
+                  color: item.color,
+                  border: `1px solid color-mix(in srgb, ${item.color} 20%, transparent)`
+                }}
               >
-                <item.icon style={{ width: '1.2rem', height: '1.2rem' }} />
+                <item.icon style={{ width: '1.4rem', height: '1.4rem' }} />
               </div>
-              <div>
-                <h4 className="font-semibold text-sm mb-1" style={s.textPrimary}>{item.title}</h4>
+              <div className="relative z-10">
+                <h4 className="font-bold text-base mb-1.5 transition-colors duration-300 group-hover:text-[var(--text-primary)]" style={s.textPrimary}>{item.title}</h4>
                 <p className="text-sm leading-relaxed" style={s.textSecondary}>{item.desc}</p>
               </div>
             </motion.div>
@@ -140,134 +153,296 @@ function ProblemSection() {
   );
 }
 
-/* ─── How It Works ─────────────────────── */
+/* ─── Animated Flow Components ─────────── */
+const VLine = ({ h = "h-8", delay = 0 }) => (
+  <motion.div 
+    initial={{ height: 0, opacity: 0 }}
+    whileInView={{ height: h === "h-8" ? 32 : (h === "h-6" ? 24 : 16), opacity: 1 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.5, delay }}
+    className="w-[2px] bg-gradient-to-b from-blue-400 to-indigo-400 shadow-[0_0_15px_rgba(96,165,250,0.8)]"
+  />
+);
+
+const ArchCard = ({ icon: Icon, title, desc, list, delay = 0, className = "" }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.5 }}
+    transition={{ duration: 0.5, delay }}
+    whileHover={{ y: -5 }}
+    className={`relative z-10 flex flex-col items-center text-center p-5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-accent)] shadow-[0_0_15px_rgba(99,102,241,0.15)] hover:shadow-[0_0_30px_rgba(99,102,241,0.35)] transition-all duration-300 group ${className}`}
+    style={{
+      backdropFilter: 'blur(12px)',
+    }}
+  >
+    <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-[var(--accent)] to-transparent opacity-5 group-hover:opacity-15 transition-opacity duration-300 pointer-events-none" />
+    <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-[var(--bg-primary)] border border-[var(--border-accent)] shadow-[0_0_20px_rgba(99,102,241,0.4)] group-hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] transition-shadow duration-300 shrink-0">
+      <Icon className="w-6 h-6 text-[var(--accent-light)] group-hover:text-indigo-300 transition-colors duration-300" />
+    </div>
+    <h4 className="font-bold text-sm mb-2 text-[var(--text-primary)]">{title}</h4>
+    {desc && <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{desc}</p>}
+    {list && (
+      <ul className="text-xs text-[var(--text-secondary)] mt-2 space-y-1.5 text-left w-full bg-[var(--bg-primary)] p-3 rounded-lg border border-[var(--border-primary)] shadow-inner">
+        {list.map((item, i) => (
+          <li key={i} className="flex items-start gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-light)] mt-1 shrink-0" />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </motion.div>
+);
+
+/* ─── How It Works (Architecture) ──────── */
 function HowItWorks() {
-  const steps = [
-    { icon: Radio,      num: '01', title: 'Sensor Detects',   desc: 'IR sensors at coach doors count passengers in real time.' },
-    { icon: Cpu,        num: '02', title: 'ESP32 Processes',  desc: 'Microcontroller calculates live occupancy per coach.' },
-    { icon: Cloud,      num: '03', title: 'Cloud Syncs',      desc: 'Data pushed to Supabase, always fresh.' },
-    { icon: Smartphone, num: '04', title: 'You See It Live',  desc: 'Open SeatSeek, search your train, board smart.' },
-  ];
-
   return (
-    <section id="how-it-works" className="py-24" style={s.bg}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div {...fadeUp()} className="text-center mb-16">
-          <p className="section-label">How It Works</p>
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={s.textPrimary}>
-            IoT Hardware Meets<br />Intelligent Software
-          </h2>
-          <p className="text-base max-w-xl mx-auto" style={s.textSecondary}>
-            From sensor to smartphone — every step is real, live, and built for Indian Railways.
-          </p>
-        </motion.div>
+    <section id="how-it-works" className="py-24 relative overflow-hidden" style={s.bg}>
+       {/* Background accents */}
+       <div className="absolute top-1/4 left-0 w-96 h-96 bg-[var(--accent)] rounded-full blur-[120px] opacity-10 pointer-events-none" />
+       <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-[#a5b4fc] rounded-full blur-[120px] opacity-10 pointer-events-none" />
+       
+       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+         <motion.div {...fadeUp()} className="text-center mb-16">
+           <p className="section-label">Architecture</p>
+           <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={s.textPrimary}>
+             How SeatSeek Works
+           </h2>
+           <p className="text-base max-w-xl mx-auto" style={s.textSecondary}>
+             From edge AI processing to cloud predictions — a modern enterprise architecture built for Indian Railways.
+           </p>
+         </motion.div>
+         
+         <div className="flex flex-col items-center w-full">
+            <ArchCard 
+              icon={Camera} 
+              title="Camera Module" 
+              desc="Captures images inside the railway coach." 
+              className="w-full sm:w-[320px]"
+            />
+            
+            <div className="hidden md:block"><VLine delay={0.1} /></div>
+            <div className="md:hidden h-4" />
+            
+            <ArchCard 
+              icon={Cpu} 
+              title="Raspberry Pi Edge Device" 
+              list={['Image Processing', 'AI Model Inference', 'Passenger Detection']} 
+              className="w-full sm:w-[320px]"
+              delay={0.1}
+            />
+            
+            {/* Desktop Split Flow */}
+            <div className="hidden md:block w-full max-w-[850px]">
+               <div className="flex flex-col items-center w-full">
+                 <VLine delay={0.2} h="h-6" />
+                 <div className="relative w-full h-[2px]">
+                   <motion.div 
+                     initial={{ scaleX: 0 }}
+                     whileInView={{ scaleX: 1 }}
+                     transition={{ duration: 0.5, delay: 0.3 }}
+                     viewport={{ once: true }}
+                     className="absolute top-0 left-[25%] right-[25%] h-[2px] bg-gradient-to-r from-blue-400 via-indigo-400 to-blue-400 origin-center shadow-[0_0_15px_rgba(96,165,250,0.8)]"
+                   />
+                 </div>
+                 <div className="flex w-full">
+                   <div className="w-1/2 flex flex-col items-center relative pt-6">
+                      <motion.div 
+                         initial={{ height: 0 }}
+                         whileInView={{ height: 24 }}
+                         transition={{ duration: 0.3, delay: 0.5 }}
+                         viewport={{ once: true }}
+                         className="absolute top-0 left-[50%] w-[2px] bg-gradient-to-b from-blue-400 to-indigo-400 -translate-x-1/2 shadow-[0_0_15px_rgba(96,165,250,0.8)]"
+                      />
+                      <ArchCard 
+                        icon={Monitor} 
+                        title="LCD Display" 
+                        desc="Displays crowd level outside the coach for passengers." 
+                        className="w-[280px]"
+                        delay={0.5}
+                      />
+                   </div>
+                   <div className="w-1/2 flex flex-col items-center relative pt-6">
+                      <motion.div 
+                         initial={{ height: 0 }}
+                         whileInView={{ height: 24 }}
+                         transition={{ duration: 0.3, delay: 0.5 }}
+                         viewport={{ once: true }}
+                         className="absolute top-0 left-[50%] w-[2px] bg-gradient-to-b from-blue-400 to-indigo-400 -translate-x-1/2 shadow-[0_0_15px_rgba(96,165,250,0.8)]"
+                      />
+                      <ArchCard 
+                        icon={Cloud} 
+                        title="Cloud Backend" 
+                        desc="Uploads processed density data securely over the internet." 
+                        className="w-[320px]"
+                        delay={0.5}
+                      />
+                      
+                      <VLine delay={0.6} h="h-6" />
+                      <div className="relative w-full h-[2px]">
+                        <motion.div 
+                          initial={{ scaleX: 0 }}
+                          whileInView={{ scaleX: 1 }}
+                          transition={{ duration: 0.5, delay: 0.7 }}
+                          viewport={{ once: true }}
+                          className="absolute top-0 left-[25%] right-[25%] h-[2px] bg-gradient-to-r from-blue-400 via-indigo-400 to-blue-400 origin-center shadow-[0_0_15px_rgba(96,165,250,0.8)]"
+                        />
+                      </div>
+                      <div className="flex w-full gap-4 px-4">
+                        <div className="w-1/2 flex flex-col items-center relative pt-6">
+                          <motion.div 
+                             initial={{ height: 0 }}
+                             whileInView={{ height: 24 }}
+                             transition={{ duration: 0.3, delay: 0.8 }}
+                             viewport={{ once: true }}
+                             className="absolute top-0 left-[50%] w-[2px] bg-gradient-to-b from-blue-400 to-indigo-400 -translate-x-1/2 shadow-[0_0_15px_rgba(96,165,250,0.8)]"
+                          />
+                          <ArchCard 
+                            icon={Sparkles} 
+                            title="AI Prediction Engine" 
+                            desc="Predicts crowd density for upcoming stations." 
+                            className="w-full text-center"
+                            delay={0.8}
+                          />
+                        </div>
+                        <div className="w-1/2 flex flex-col items-center relative pt-6">
+                          <motion.div 
+                             initial={{ height: 0 }}
+                             whileInView={{ height: 24 }}
+                             transition={{ duration: 0.3, delay: 0.8 }}
+                             viewport={{ once: true }}
+                             className="absolute top-0 left-[50%] w-[2px] bg-gradient-to-b from-blue-400 to-indigo-400 -translate-x-1/2 shadow-[0_0_15px_rgba(96,165,250,0.8)]"
+                          />
+                          <ArchCard 
+                            icon={LayoutDashboard} 
+                            title="Web Dashboard" 
+                            list={['Live status', 'History', 'Predictions', 'Analytics']} 
+                            className="w-full"
+                            delay={0.8}
+                          />
+                        </div>
+                      </div>
+                   </div>
+                 </div>
+               </div>
+            </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-          {/* Connector line (desktop) */}
-          <div
-            className="hidden lg:block absolute top-8 left-[12.5%] right-[12.5%] h-px"
-            style={{ background: 'linear-gradient(90deg, transparent, var(--border-accent), transparent)' }}
-          />
-
-          {steps.map((step, i) => (
-            <motion.div
-              key={step.title}
-              {...fadeUp(i * 0.1)}
-              className="relative z-10 flex flex-col items-center text-center"
-            >
-              {/* Step icon */}
-              <div
-                className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 border transition-all duration-300 hover:scale-105"
-                style={{
-                  background: 'var(--bg-elevated)',
-                  borderColor: 'var(--border-accent)',
-                  color: 'var(--accent-light)',
-                  boxShadow: 'var(--shadow-accent)',
-                }}
-              >
-                <step.icon style={{ width: '1.6rem', height: '1.6rem' }} />
-              </div>
-              <span className="text-xs font-black tracking-widest mb-2" style={s.accent}>{step.num}</span>
-              <h4 className="font-bold text-sm mb-2" style={s.textPrimary}>{step.title}</h4>
-              <p className="text-xs leading-relaxed" style={s.textSecondary}>{step.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
+            {/* Mobile Fallback Flow */}
+            <div className="md:hidden flex flex-col items-center w-full mt-4 space-y-4">
+              <ArchCard icon={Monitor} title="LCD Display" desc="Displays crowd level outside the coach for passengers." className="w-full sm:w-[320px]" delay={0.2} />
+              <ArchCard icon={Cloud} title="Cloud Backend" desc="Uploads processed density data securely over the internet." className="w-full sm:w-[320px]" delay={0.3} />
+              <ArchCard icon={Sparkles} title="AI Prediction Engine" desc="Predicts crowd density for upcoming stations." className="w-full sm:w-[320px]" delay={0.4} />
+              <ArchCard icon={LayoutDashboard} title="Web Dashboard" list={['Live status', 'History', 'Predictions', 'Analytics']} className="w-full sm:w-[320px]" delay={0.5} />
+            </div>
+         </div>
+       </div>
     </section>
   );
 }
 
-/* ─── Live Demo Preview ─────────────────── */
-function LiveDemoPreview() {
+/* ─── Demo Video Section ─────────────────── */
+function DemoVideoSection() {
+  const workflowFeatures = [
+    'Passenger Detection using Camera Module',
+    'Edge AI Processing on Raspberry Pi',
+    'Crowd Density Classification',
+    'Cloud Synchronization',
+    'AI Crowd Prediction',
+    'Live Dashboard for Passengers',
+  ];
+
   return (
-    <section className="py-24" style={{ background: 'var(--bg-secondary)' }}>
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-24 relative overflow-hidden" style={{ background: 'var(--bg-secondary)' }}>
+      {/* Subtle grid pattern background */}
+      <div 
+        className="absolute inset-0 pointer-events-none opacity-[0.03]" 
+        style={{ backgroundImage: 'linear-gradient(var(--text-primary) 1px, transparent 1px), linear-gradient(90deg, var(--text-primary) 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
+      />
+      
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div {...fadeUp()} className="text-center mb-12">
-          <p className="section-label">Live Preview</p>
+          <p className="section-label text-cyan-400">WATCH</p>
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={s.textPrimary}>
-            See It Before You Board
+            Demo Video
           </h2>
-          <p style={s.textSecondary} className="text-base max-w-md mx-auto">
-            Real density data, beautiful interface, right on your phone.
+          <p style={s.textSecondary} className="text-base max-w-xl mx-auto">
+            See SeatSeek in action—from passenger detection to live coach occupancy updates.
           </p>
         </motion.div>
 
+        {/* Video Player Container */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          whileInView={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="card p-7 max-w-xl mx-auto"
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full max-w-[1100px] mx-auto aspect-video rounded-[24px] cursor-pointer group"
+          style={{
+            background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
+            boxShadow: '0 20px 40px -10px rgba(0,0,0,0.5), 0 0 40px rgba(56,189,248,0.1)',
+            border: '1px solid rgba(255,255,255,0.08)',
+          }}
+          whileHover={{ scale: 1.01 }}
+          onClick={() => alert('Demo video playback would start here!')}
         >
-          {/* Fake search bar */}
-          <div className="flex gap-3 mb-7">
-            {['RMKP', 'NDLS'].map((station, i) => (
-              <div
-                key={station}
-                className="flex-1 p-3.5 rounded-xl border"
-                style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border-primary)' }}
-              >
-                <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={s.textMuted}>
-                  {i === 0 ? 'From' : 'To'}
-                </p>
-                <p className="text-sm font-semibold" style={s.textPrimary}>{station}</p>
-              </div>
-            ))}
+          {/* Animated gradient blobs behind player inside the container */}
+          <div className="absolute inset-0 overflow-hidden rounded-[24px] pointer-events-none">
+            <div className="absolute -top-32 -left-32 w-[400px] h-[400px] bg-blue-600/20 rounded-full blur-[80px]" />
+            <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[80px]" />
           </div>
+          
+          <div className="absolute inset-0 rounded-[24px] backdrop-blur-[2px]" />
 
-          {/* Coach rows  */}
-          {[
-            { label: 'C1 · First AC',  pct: 28,  color: 'var(--success)', badge: 'Comfortable' },
-            { label: 'C2 · Third AC',  pct: 88,  color: '#f97316',        badge: 'Very Crowded' },
-          ].map(row => (
-            <div
-              key={row.label}
-              className="flex items-center justify-between p-4 rounded-xl border mb-3"
-              style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border-primary)' }}
-            >
-              <div>
-                <p className="text-sm font-semibold" style={s.textPrimary}>{row.label}</p>
-                <div className="mt-2 h-1.5 w-32 rounded-full overflow-hidden" style={{ background: 'var(--border-primary)' }}>
-                  <div className="h-full rounded-full" style={{ width: `${row.pct}%`, background: row.color }} />
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-lg font-black" style={{ color: row.color }}>{row.pct}%</p>
-                <p className="text-xs" style={s.textMuted}>{row.badge}</p>
-              </div>
+          {/* Centered Play Button */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="relative flex items-center justify-center">
+              {/* Pulse animation rings */}
+              <motion.div 
+                animate={{ scale: [1, 1.5, 2], opacity: [0.5, 0, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute w-20 h-20 bg-cyan-400 rounded-full"
+              />
+              <motion.div 
+                animate={{ scale: [1, 1.3, 1.8], opacity: [0.4, 0, 0] }}
+                transition={{ duration: 2, delay: 0.5, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute w-20 h-20 bg-blue-500 rounded-full"
+              />
+              
+              {/* Actual button */}
+              <motion.div
+                className="relative z-10 w-20 h-20 rounded-full flex items-center justify-center pointer-events-auto shadow-[0_0_30px_rgba(34,211,238,0.5)]"
+                style={{ background: 'linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%)' }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Play className="w-8 h-8 text-white ml-1 fill-white" />
+              </motion.div>
             </div>
-          ))}
-
-          <Link to="/search" className="block mt-5">
-            <button
-              className="w-full btn-secondary text-sm flex items-center justify-center gap-2"
-              style={{ borderRadius: 'var(--radius-lg)' }}
-            >
-              Try with your train <ArrowRight style={{ width: '0.9rem', height: '0.9rem' }} />
-            </button>
-          </Link>
+          </div>
         </motion.div>
+
+        {/* Below the Video: Feature Description */}
+        <div className="max-w-2xl mx-auto mt-16 text-center sm:text-left">
+          <motion.h4 {...fadeUp()} className="text-lg font-semibold mb-6 text-center" style={s.textPrimary}>
+            Experience the complete SeatSeek workflow:
+          </motion.h4>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 text-sm w-fit mx-auto" style={s.textSecondary}>
+            {workflowFeatures.map((feature, idx) => (
+              <motion.li 
+                key={idx}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 * idx, duration: 0.5 }}
+                className="flex items-center gap-3"
+              >
+                <div className="w-2 h-2 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_#22d3ee]" />
+                {feature}
+              </motion.li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -311,7 +486,7 @@ function WhySeatSeek() {
 
 /* ─── Tech Stack Strip ─────────────────── */
 function TechStrip() {
-  const stack = ['ESP32', 'IR Sensors', 'Supabase', 'React', 'Node.js', 'Tailwind CSS', 'Framer Motion'];
+  const stack = ['Raspberry Pi', 'Edge AI', 'PostgreSQL', 'React', 'Node.js', 'Tailwind CSS', 'Framer Motion'];
   return (
     <section className="py-12" style={{ background: 'var(--bg-secondary)', borderTop: '1px solid var(--border-primary)' }}>
       <div className="max-w-4xl mx-auto px-4 text-center">
@@ -466,20 +641,7 @@ export default function HomePage() {
                 </a>
               </motion.div>
 
-              {/* Social proof strip */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6, duration: 0.5 }}
-                className="mt-10 flex items-center gap-5 flex-wrap"
-              >
-                {[['54+', 'Trains tracked'], ['Live', 'Real-time data'], ['Free', 'Always']].map(([val, label]) => (
-                  <div key={label} className="flex items-baseline gap-1.5">
-                    <span className="text-xl font-black" style={s.accent}>{val}</span>
-                    <span className="text-xs" style={s.textMuted}>{label}</span>
-                  </div>
-                ))}
-              </motion.div>
+
             </div>
 
             {/* Right: Coach card */}
@@ -501,7 +663,7 @@ export default function HomePage() {
       {/* ── Sections ── */}
       <ProblemSection />
       <HowItWorks />
-      <LiveDemoPreview />
+      <DemoVideoSection />
       <WhySeatSeek />
       <TechStrip />
       <CTABanner />

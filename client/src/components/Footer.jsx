@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 
 const links = [
-  { label: 'Search',       to: '/search' },
-  { label: 'Dashboard',    to: '/dashboard' },
-  { label: 'About',        to: '/about' },
+  { label: 'Search', to: '/search' },
+  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'About', to: '/about' },
   { label: 'How It Works', to: '/#how-it-works' },
 ];
 
@@ -79,7 +79,6 @@ export default function Footer() {
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
             © 2026 SeatSeek · Smart Railway Crowd Intelligence
           </p>
-
           <div
             className="inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border"
             style={{
@@ -88,19 +87,10 @@ export default function Footer() {
               background: 'var(--card-bg)',
             }}
           >
-            Powered by
-            <img
-              src="/review-logo.png"
-              alt="ReView AI"
-              className="w-4 h-4 rounded-full object-contain"
-            />
-            <span
-              className="font-semibold"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              ReView AI
+            Powered by&nbsp;
+            <span className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              Team Orbit
             </span>
-            ·&nbsp;Team Orbit
           </div>
         </div>
       </div>

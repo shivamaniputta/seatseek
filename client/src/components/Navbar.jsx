@@ -7,7 +7,6 @@ import { useTheme } from '../context/ThemeContext';
 const navLinks = [
   { label: 'Home',          to: '/' },
   { label: 'Search Trains', to: '/search' },
-  { label: 'Dashboard',     to: '/dashboard' },
   { label: 'About',         to: '/about' },
 ];
 
@@ -199,17 +198,7 @@ export default function Navbar() {
             {/* Sliding theme toggle */}
             <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
 
-            {/* Railway stuff */}
-            <Link to="/admin/login" className="shrink-0">
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="btn-secondary text-sm whitespace-nowrap"
-                style={{ padding: '0.45rem 0.9rem', borderRadius: 'var(--radius-lg)', boxShadow: 'none' }}
-              >
-                Railway stuff
-              </motion.button>
-            </Link>
+
 
             {/* Try Now CTA */}
             <Link to="/search" className="shrink-0">
@@ -275,14 +264,7 @@ export default function Navbar() {
                 );
               })}
               <div className="pt-2 space-y-2">
-                <Link to="/admin/login" className="block">
-                  <button
-                    className="btn-secondary w-full"
-                    style={{ padding: '0.75rem', borderRadius: 'var(--radius-lg)', boxShadow: 'none' }}
-                  >
-                    Railway stuff
-                  </button>
-                </Link>
+
                 <Link to="/search" className="block">
                   <button
                     className="btn-primary w-full"
