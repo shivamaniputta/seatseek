@@ -6,7 +6,7 @@
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg?style=for-the-badge)](https://opensource.org/licenses/ISC)
 [![Design-Aesthetic](https://img.shields.io/badge/Design-Futuristic%20Dark%20%2F%20Glassmorphism-A352FC?style=for-the-badge)](https://tailwindcss.com)
 
-**SeatSeek** is a production-ready Train Crowd Density Monitoring & Railway Intelligence System designed to optimize passenger boarding, streamline ticket auditing, and coordinate rapid emergency security responses. 
+**SeatSeek** is a production-ready Train Crowd Density Monitoring & Railway Intelligence System designed to optimize passenger boarding, streamline ticket auditing, and coordinate rapid emergency security response's. 
 
 Leveraging real-time train telemetry, tiered web scraping, physical/simulated IoT sensor data, and modern glassmorphic web visualization, SeatSeek represents the future of railway passenger flow optimization and safety.
 
