@@ -14,7 +14,7 @@ Leveraging real-time train telemetry, tiered web scraping, physical/simulated Io
 
 ## 🗺️ System Architecture
 
-SeatSeek is architected as a highly decoupled full-stack platform optimized for real-time telemetry processing, rapid in-memory caching, and premium high-fidelity frontends.
+SeatSeek is architected was a highly decoupled full-stack platform optimized for real-time telemetry processing, rapid in-memory caching, and premium high-fidelity frontends.
 
 ```mermaid
 graph TD
@@ -260,5 +260,5 @@ For deep-dive developer specifications, check the markdown manuals inside the `d
 ---
 
 <div align="center">
-  <h3>Built with ❤️ by Team Orbit.</h3>
+  <h3>Built with ❤️ by Team Orbit and Hustlers.</h3>
 </div>
